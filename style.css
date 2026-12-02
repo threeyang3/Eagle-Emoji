@@ -148,7 +148,8 @@ main {
     line-height: 1.3;
 }
 
-.thumb-item.done::after {
+.thumb-item.done::after,
+.thumb-item.skipped::after {
     content: '✓';
     position: absolute;
     bottom: 2px;
@@ -163,6 +164,11 @@ main {
     align-items: center;
     justify-content: center;
     line-height: 1;
+}
+
+.thumb-item.skipped::after {
+    content: '↷';
+    background: #666;
 }
 
 /* Image panel — dark canvas like Eagle's viewer */
@@ -184,6 +190,7 @@ main {
 
 /* Image toolbar — floating at bottom center */
 .image-toolbar {
+    z-index: 2;
     position: absolute;
     bottom: 10px;
     left: 50%;
@@ -382,35 +389,6 @@ main {
     margin-bottom: 10px;
 }
 
-/* Draggable text overlay */
- .text-overlay {
-    position: absolute;
-    padding: 4px 8px;
-    border: 2px dashed rgba(255, 255, 255, 0.7);
-    border-radius: 4px;
-    font-weight: bold;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-    cursor: move;
-    user-select: none;
-    white-space: pre-line;
-    max-width: 90%;
-    overflow-wrap: anywhere;
-    word-break: break-all;
-    touch-action: none;
-    transform: translate(-50%, -50%);
-    z-index: 10;
-    pointer-events: auto;
-    transition: border-color 0.15s;
-}
-
-.text-overlay:hover {
-    border-color: rgba(255, 255, 255, 1);
-}
-
-.text-overlay.hidden {
-    display: none;
-}
-
 /* Preview section */
 .preview-section {
     border-top: 1px solid var(--border-light);
@@ -435,7 +413,7 @@ main {
     justify-content: center;
 }
 
-#preview-img {
+#preview-canvas {
     max-width: 100%;
     max-height: 100%;
     display: block;
@@ -538,18 +516,18 @@ button.primary:active {
 /* 多文字图层与模板 */
 .text-layer-host {
     position: absolute;
-    inset: 0;
-    z-index: 12;
+    overflow: hidden;
+    z-index: 1;
     pointer-events: none;
+}
+#text-art {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 .text-layer-overlay {
     position: absolute;
     transform: translate(-50%, -50%);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    font-weight: 700;
-    text-align: center;
     user-select: none;
     cursor: move;
     pointer-events: auto;
@@ -561,7 +539,7 @@ button.primary:active {
 .text-layer-overlay:hover {
     border-color: rgba(255,255,255,.85);
 }
-.text-layer-overlay.dragging { cursor: grabbing; }
+.text-layer-host:active .text-layer-overlay { cursor: grabbing; }
 .layer-toolbar, .template-toolbar {
     display: flex;
     gap: 4px;
@@ -573,7 +551,12 @@ button.primary:active {
     min-width: 0;
     padding: 0 6px;
 }
+.template-toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .template-toolbar select {
+    grid-column: 1 / -1;
     flex: 1;
     min-width: 0;
     height: 28px;
@@ -600,3 +583,22 @@ button.primary:active {
     border-color: var(--accent);
     background: #edf5fc;
 }
+
+
+#template-dialog {
+    margin: auto;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+}
+#template-dialog label,
+#template-name {
+    display: block;
+    margin-bottom: 8px;
+}
+#template-name {
+    width: 220px;
+    padding: 5px;
+}
+#template-dialog::backdrop { background: rgba(0, 0, 0, .35); }
